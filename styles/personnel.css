@@ -1,0 +1,194 @@
+/* Особовий склад - стилі */
+
+.personnel-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.section-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.personnel-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    min-height: 200px;
+}
+
+.personnel-container.list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.personnel-container.grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.personnel-item {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.personnel-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(230, 168, 87, 0.2);
+}
+
+.personnel-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.personnel-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(230, 168, 87, 0.2);
+}
+
+.personnel-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.personnel-avatar-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 32px;
+    margin: 0 auto 15px;
+}
+
+.personnel-info {
+    flex: 1;
+}
+
+.personnel-info h3 {
+    color: var(--primary);
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.personnel-info p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.personnel-card h3 {
+    color: var(--primary);
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.personnel-position {
+    color: var(--text-light);
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.personnel-rank {
+    color: var(--primary);
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.personnel-unit {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* Таблиця особового складу */
+.personnel-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.personnel-table thead {
+    background: rgba(230, 168, 87, 0.1);
+}
+
+.personnel-table th {
+    padding: 12px;
+    text-align: left;
+    color: var(--primary);
+    font-weight: bold;
+    border-bottom: 2px solid var(--border);
+}
+
+.personnel-table td {
+    padding: 12px;
+    color: var(--text-light);
+    border-bottom: 1px solid var(--border);
+}
+
+.personnel-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.personnel-table tbody tr:hover {
+    background: rgba(230, 168, 87, 0.1);
+    cursor: pointer;
+}
+
+.personnel-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Адаптивність */
+@media (max-width: 768px) {
+    .personnel-container.grid-view {
+        grid-template-columns: 1fr;
+    }
+    
+    .personnel-table {
+        font-size: 12px;
+    }
+    
+    .personnel-table th,
+    .personnel-table td {
+        padding: 8px;
+    }
+}
+
+
+
+
+

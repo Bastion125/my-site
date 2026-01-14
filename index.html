@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAV Training System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/pdfViewer.css">
+    <link rel="stylesheet" href="styles/knowledgeBase.css">
+    <link rel="stylesheet" href="styles/personnel.css">
+    <link rel="stylesheet" href="styles/admin.css">
+    <!-- Quill.js для rich text editor -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <style>
+        /* Виправлення стилів для Quill editor */
+        #knowledgeContentEditor, #editKnowledgeContentEditor {
+            background: transparent !important;
+        }
+        .ql-editor {
+            background: transparent !important;
+            color: var(--text-light) !important;
+            min-height: 200px;
+        }
+        .ql-editor p, .ql-editor h1, .ql-editor h2, .ql-editor h3, .ql-editor li, .ql-editor span {
+            color: var(--text-light) !important;
+        }
+        .ql-container {
+            background: transparent !important;
+        }
+        .ql-toolbar {
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 1px solid var(--border);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+        }
+        .ql-toolbar .ql-stroke {
+            stroke: var(--text-light) !important;
+        }
+        .ql-toolbar .ql-fill {
+            fill: var(--text-light) !important;
+        }
+        .ql-toolbar button:hover {
+            background: rgba(230, 168, 87, 0.2) !important;
+        }
+        .ql-container.ql-snow {
+            border: 1px solid var(--border);
+            background: transparent !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Екран автентифікації -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-screen-content">
+            <div class="heraldic-emblem-auth">
+                <img src="assets/logo.png" alt="Логотип" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <h1 class="auth-screen-title">UAV Training System</h1>
+            <div class="auth-screen-subtitle">База знань та облік навченості</div>
+            <div class="auth-screen-buttons">
+                <button class="auth-screen-btn primary" onclick="showLoginModal()">
+                    🔐 Увійти
+                </button>
+                <button class="auth-screen-btn secondary" onclick="showRegisterModal()">
+                    📝 Реєстрація
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основний контент -->
+    <div id="mainContent" class="container" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="assets/logo.png" alt="Логотип" class="logo">
+                    <div class="header-text">
+                        <h1>UAV Training System</h1>
+                        <div class="header-subtitle">База знань та облік навченості</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div id="userInfo" class="user-info" style="display: none;">
+                        <div class="user-avatar-container">
+                            <div id="userAvatar" class="user-avatar"></div>
+                        </div>
+                        <div class="user-details">
+                            <span id="userName" class="user-name"></span>
+                            <span id="userRole" class="user-role"></span>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button class="header-btn btn-secondary btn-small" onclick="exportDatabaseToFile()" title="Експортувати БД у файл">💾 Експорт</button>
+                            <button class="header-btn btn-secondary btn-small" onclick="importDatabaseFromFile().then(() => { if(confirm('Перезавантажити сторінку для застосування змін?')) location.reload(); }).catch(() => {})" title="Імпортувати БД з файлу">📥 Імпорт</button>
+                            <button class="header-btn btn-secondary btn-small" onclick="clearDatabaseStorage()" title="Очистити сховище БД (використовуйте після експорту)">🗑️ Очистити</button>
+                            <button class="header-btn logout-btn" onclick="logout()" title="Вийти з системи">
+                                🚪 Вийти
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-section="profile" onclick="showSection('profile', this)">
+                👤 Профіль
+            </div>
+            <div class="nav-tab" data-section="knowledge" onclick="showSection('knowledge', this)">
+                📚 База знань
+            </div>
+            <div class="nav-tab" data-section="courses" onclick="showSection('courses', this)">
+                🎓 Курси
+            </div>
+            <div id="adminTab" class="nav-tab" data-section="admin" onclick="showSection('admin', this)" style="display: none;">
+                ⚙️ Адміністрація
+            </div>
+            <div id="readitTab" class="nav-tab" data-section="readit" onclick="showSection('readit', this)" style="display: none;">
+                📝 Інструктор
+            </div>
+            <div id="personnelTab" class="nav-tab" data-section="personnel" onclick="showSection('personnel', this)" style="display: none;">
+                👥 Особовий склад
+            </div>
+            <div id="crewsTab" class="nav-tab" data-section="crews" onclick="showSection('crews', this)" style="display: none;">
+                🚁 Екіпажі
+            </div>
+            <div id="equipmentTab" class="nav-tab" data-section="equipment" onclick="showSection('equipment', this)" style="display: none;">
+                🛠️ Засоби
+            </div>
+        </div>
+
+        <!-- Sections -->
+        <!-- Knowledge Base -->
+        <div id="knowledge" class="section">
+            <div class="section-header">
+                <h2>База знань</h2>
+                <div class="section-header-actions">
+                    <div class="knowledge-tabs">
+                        <button class="knowledge-tab active" onclick="showKnowledgeTab('materials')">Матеріали</button>
+                        <button class="knowledge-tab" onclick="showKnowledgeTab('practice')">Практика</button>
+                    </div>
+                    <button class="btn-primary" id="addKnowledgeBtn" style="display: none;" onclick="showAddKnowledgeModal()">
+                        ➕ Додати матеріал
+                    </button>
+                </div>
+            </div>
+            <div id="knowledgeContent" class="knowledge-content">
+                <p>Завантаження...</p>
+            </div>
+            <div id="practiceContent" class="practice-content" style="display: none;">
+                <p>Завантаження...</p>
+            </div>
+        </div>
+
+        <!-- Courses -->
+        <div id="courses" class="section">
+            <div class="section-header">
+                <h2>Курси</h2>
+                <button class="btn-primary" id="addCourseBtn" style="display: none;" onclick="showAddCourseModal()">
+                    ➕ Створити курс
+                </button>
+            </div>
+            <div id="coursesContent" class="courses-content">
+                <div class="view-toggle">
+                    <button class="toggle-btn active" data-view="list" onclick="toggleView('list')">📋 Список</button>
+                    <button class="toggle-btn" data-view="grid" onclick="toggleView('grid')">⊞ Плитка</button>
+                </div>
+                <div id="coursesList" class="courses-list"></div>
+            </div>
+        </div>
+
+        <!-- Personnel (для Readit+) -->
+        <div id="personnel" class="section" style="display: none;">
+            <div class="section-header">
+                <h2>Особовий склад</h2>
+            </div>
+            <div id="personnelContent" class="personnel-content">
+                <p>Завантаження...</p>
+            </div>
+        </div>
+
+        <!-- Profile -->
+        <div id="profile" class="section active">
+            <div class="section-header">
+                <h2>Персональна картка</h2>
+            </div>
+            <div id="profileContent" class="profile-content">
+                <p>Завантаження...</p>
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="admin" class="section">
+            <div class="section-header">
+                <h2>Адміністрація</h2>
+            </div>
+            <div id="adminContent" class="admin-content">
+                <p>Завантаження...</p>
+            </div>
+        </div>
+
+        <!-- Readit Section -->
+        <div id="readit" class="section">
+            <div class="section-header">
+                <h2>Панель інструктора</h2>
+            </div>
+            <div id="readitContent" class="readit-content">
+                <p>Завантаження...</p>
+            </div>
+        </div>
+
+        <!-- Crews Section -->
+        <div id="crews" class="section">
+            <div class="section-header">
+                <h2>Екіпажі</h2>
+                <button class="btn-primary" id="addCrewBtn" onclick="showAddCrewModal()">
+                    ➕ Створити екіпаж
+                </button>
+            </div>
+            <div id="crewsContent" class="crews-content">
+                <p>Завантаження...</p>
+            </div>
+        </div>
+
+        <!-- Equipment Section -->
+        <div id="equipment" class="section">
+            <div class="section-header">
+                <h2>Засоби</h2>
+                <button class="btn-primary" id="addEquipmentBtn" onclick="showAddEquipmentModal()">
+                    ➕ Додати засіб
+                </button>
+            </div>
+            <div id="equipmentContent" class="equipment-content">
+                <p>Завантаження...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальні вікна -->
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'loginModal')">
+        <div class="modal-content auth-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">Вхід в систему</div>
+                <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm" onsubmit="handleLogin(event); return false;">
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="loginEmail" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="loginPassword" required autocomplete="current-password">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Увійти</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal('loginModal')">Скасувати</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'registerModal')">
+        <div class="modal-content auth-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">Реєстрація</div>
+                <button class="close-btn" onclick="closeModal('registerModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm" onsubmit="handleRegister(event); return false;">
+                    <div class="form-group">
+                        <label>ПІБ (Повне ім'я)</label>
+                        <input type="text" id="registerFullName" required autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="registerEmail" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="registerPassword" required autocomplete="new-password" minlength="8">
+                        <small>Мінімум 8 символів</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Підтвердження пароля</label>
+                        <input type="password" id="registerPasswordConfirm" required autocomplete="new-password">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Зареєструватися</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal('registerModal')">Скасувати</button>
+                        <button type="button" class="btn-link" onclick="closeModal('registerModal'); window.location.href='../public/index.html'">← На головну</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <script src="scripts/database.js"></script>
+    <script src="scripts/localApi.js"></script>
+    <script src="scripts/api.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/main.js"></script>
+    <script src="scripts/pdfViewer.js"></script>
+    <script src="scripts/knowledgeBase.js"></script>
+    <script src="scripts/personnel.js"></script>
+    <script src="scripts/admin.js"></script>
+    <script src="scripts/crews.js"></script>
+    <script src="scripts/equipment.js"></script>
+    <script src="scripts/courses.js"></script>
+    <script>
+        // Ініціалізація при завантаженні
+        window.addEventListener('load', async () => {
+            try {
+                // Ініціалізуємо базу даних
+                if (typeof initDatabase === 'function') {
+                    const dbInitialized = await initDatabase();
+                    if (dbInitialized) {
+                        // Перевіряємо автентифікацію після ініціалізації БД
+                        if (typeof checkAuth === 'function') {
+                            checkAuth();
+                        } else {
+                            console.warn('checkAuth function not found');
+                        }
+                    }
+                } else {
+                    console.error('initDatabase function not found');
+                }
+            } catch (error) {
+                console.error('Initialization error:', error);
+                if (typeof showNotification === 'function') {
+                    showNotification('Помилка ініціалізації: ' + error.message, 'error');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
